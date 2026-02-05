@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automation Portfolio Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #333;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #64b5f6, #42a5f5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            gap: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: #42a5f5;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #42a5f5;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #b0b0b0;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #42a5f5, #1976d2);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(66, 165, 245, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #666, #555);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #f44336, #d32f2f);
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 1rem;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e0e0e0;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: #42a5f5;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e0e0e0;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            min-width: 150px;
+        }
+
+        .automations-grid {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        }
+
+        .automation-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .automation-card:hover {
+            transform: translateY(-2px);
+            border-color: #42a5f5;
+            box-shadow: 0 8px 25px rgba(66, 165, 245, 0.15);
+        }
+
+        .automation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .automation-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #e0e0e0;
+            margin-bottom: 0.5rem;
+        }
+
+        .automation-platform {
+            background: linear-gradient(45deg, #42a5f5, #1976d2);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .status-active { background: #4caf50; color: white; }
+        .status-paused { background: #ff9800; color: white; }
+        .status-broken { background: #f44336; color: white; }
+        .status-testing { background: #2196f3; color: white; }
+
+        .automation-description {
+            color: #b0b0b0;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .automation-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 1rem;
+        }
+
+        .automation-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            margin: 2rem auto;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 600px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .close {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .close:hover {
+            color: #e0e0e0;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #e0e0e0;
+            font-weight: 500;
+        }
+
+        .textarea {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e0e0e0;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            width: 100%;
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #888;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .header-content {
+                padding: 0 1rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-filter {
+                min-width: auto;
+                flex-direction: column;
+            }
+            
+            .automations-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid;
+        }
+
+        .alert-info {
+            background: rgba(33, 150, 243, 0.1);
+            border-color: rgba(33, 150, 243, 0.3);
+            color: #90caf9;
+        }
+
+        .review-overdue {
+            border-left: 4px solid #f44336;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            background: linear-gradient(45deg, #666, #555);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .file-label:hover {
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">🔗 Automation Portfolio Manager</div>
+            <div>
+                <button class="btn btn-secondary" onclick="exportData()">📤 Export</button>
+                <input type="file" id="importFile" class="file-input" accept=".json" onchange="importData()">
+                <label for="importFile" class="file-label">📥 Import</label>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Dashboard Stats -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">Total Automations</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeCount">0</div>
+                <div class="stat-label">Active</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="brokenCount">0</div>
+                <div class="stat-label">Need Attention</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="overdueCount">0</div>
+                <div class="stat-label">Overdue Review</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn" onclick="openModal()">➕ Add Automation</button>
+            <div class="search-filter">
+                <input type="text" class="input" id="searchInput" placeholder="Search automations..." oninput="filterAutomations()">
+                <select class="select" id="platformFilter" onchange="filterAutomations()">
+                    <option value="">All Platforms</option>
+                    <option value="n8n">n8n</option>
+                    <option value="Zapier">Zapier</option>
+                    <option value="GitHub Actions">GitHub Actions</option>
+                    <option value="Home Assistant">Home Assistant</option>
+                    <option value="IFTTT">IFTTT</option>
+                    <option value="Custom Script">Custom Script</option>
+                    <option value="API Integration">API Integration</option>
+                </select>
+                <select class="select" id="statusFilter" onchange="filterAutomations()">
+                    <option value="">All Statuses</option>
+                    <option value="active">Active</option>
+                    <option value="paused">Paused</option>
+                    <option value="broken">Broken</option>
+                    <option value="testing">Testing</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div id="alerts"></div>
+
+        <!-- Automations Grid -->
+        <div class="automations-grid" id="automationsGrid">
+            <div class="empty-state">
+                <div class="empty-state-icon">🔧</div>
+                <h3>No automations yet</h3>
+                <p>Start building your automation portfolio by adding your first automation.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal" id="automationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Add Automation</h2>
+                <button class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="automationForm">
+                <div class="form-group">
+                    <label class="form-label" for="name">Automation Name *</label>
+                    <input type="text" class="input" id="name" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="platform">Platform *</label>
+                        <select class="select" id="platform" required>
+                            <option value="">Select Platform</option>
+                            <option value="n8n">n8n</option>
+                            <option value="Zapier">Zapier</option>
+                            <option value="GitHub Actions">GitHub Actions</option>
+                            <option value="Home Assistant">Home Assistant</option>
+                            <option value="IFTTT">IFTTT</option>
+                            <option value="Custom Script">Custom Script</option>
+                            <option value="API Integration">API Integration</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="status">Status *</label>
+                        <select class="select" id="status" required>
+                            <option value="active">Active</option>
+                            <option value="paused">Paused</option>
+                            <option value="broken">Broken</option>
+                            <option value="testing">Testing</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="category">Category</label>
+                    <select class="select" id="category">
+                        <option value="Content">Content Creation</option>
+                        <option value="Security">Security & Monitoring</option>
+                        <option value="Productivity">Productivity</option>
+                        <option value="Data">Data Processing</option>
+                        <option value="Communication">Communication</option>
+                        <option value="Backup">Backup & Sync</option>
+                        <option value="Analytics">Analytics</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="description">Description</label>
+                    <textarea class="textarea" id="description" placeholder="Describe what this automation does..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="url">Workflow URL</label>
+                        <input type="url" class="input" id="url" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reviewDays">Review Every (days)</label>
+                        <input type="number" class="input" id="reviewDays" value="30" min="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="dependencies">Dependencies (comma separated)</label>
+                    <input type="text" class="input" id="dependencies" placeholder="API keys, other automations...">
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn">💾 Save Automation</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let automations = JSON.parse(localStorage.getItem('automations') || '[]');
+        let currentEditId = null;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAutomations();
+            updateStats();
+            checkOverdueReviews();
+        });
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('automations', JSON.stringify(automations));
+        }
+
+        function openModal(id = null) {
+            const modal = document.getElementById('automationModal');
+            const form = document.getElementById('automationForm');
+            const title = document.getElementById('modalTitle');
+            
+            currentEditId = id;
+            
+            if (id) {
+                const automation = automations.find(a => a.id === id);
+                if (automation) {
+                    title.textContent = 'Edit Automation';
+                    document.getElementById('name').value = automation.name;
+                    document.getElementById('platform').value = automation.platform;
+                    document.getElementById('status').value = automation.status;
+                    document.getElementById('category').value = automation.category || 'Other';
+                    document.getElementById('description').value = automation.description || '';
+                    document.getElementById('url').value = automation.url || '';
+                    document.getElementById('reviewDays').value = automation.reviewDays || 30;
+                    document.getElementById('dependencies').value = automation.dependencies || '';
+                }
+            } else {
+                title.textContent = 'Add Automation';
+                form.reset();
+                document.getElementById('reviewDays').value = 30;
+                document.getElementById('category').value = 'Other';
+                document.getElementById('status').value = 'active';
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('automationModal').style.display = 'none';
+            currentEditId = null;
+        }
+
+        document.getElementById('automationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('name').value,
+                platform: document.getElementById('platform').value,
+                status: document.getElementById('status').value,
+                category: document.getElementById('category').value,
+                description: document.getElementById('description').value,
+                url: document.getElementById('url').value,
+                reviewDays: parseInt(document.getElementById('reviewDays').value) || 30,
+                dependencies: document.getElementById('dependencies').value
+            };
+
+            if (currentEditId) {
+                // Edit existing
+                const index = automations.findIndex(a => a.id === currentEditId);
+                if (index !== -1) {
+                    automations[index] = { ...automations[index], ...formData, updatedAt: new Date().toISOString() };
+                }
+            } else {
+                // Add new
+                const automation = {
+                    id: generateId(),
+                    ...formData,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                    nextReview: new Date(Date.now() + (formData.reviewDays * 24 * 60 * 60 * 1000)).toISOString()
+                };
+                automations.push(automation);
+            }
+
+            saveToStorage();
+            loadAutomations();
+            updateStats();
+            checkOverdueReviews();
+            closeModal();
+        });
+
+        function deleteAutomation(id) {
+            if (confirm('Are you sure you want to delete this automation?')) {
+                automations = automations.filter(a => a.id !== id);
+                saveToStorage();
+                loadAutomations();
+                updateStats();
+                checkOverdueReviews();
+            }
+        }
+
+        function markReviewed(id) {
+            const automation = automations.find(a => a.id === id);
+            if (automation) {
+                automation.nextReview = new Date(Date.now() + (automation.reviewDays * 24 * 60 * 60 * 1000)).toISOString();
+                automation.updatedAt = new Date().toISOString();
+                saveToStorage();
+                loadAutomations();
+                updateStats();
+                checkOverdueReviews();
+            }
+        }
+
+        function loadAutomations() {
+            const grid = document.getElementById('automationsGrid');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const platformFilter = document.getElementById('platformFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            let filtered = automations.filter(automation => {
+                const matchesSearch = !searchTerm || 
+                    automation.name.toLowerCase().includes(searchTerm) ||
+                    automation.description.toLowerCase().includes(searchTerm) ||
+                    automation.category.toLowerCase().includes(searchTerm);
+                
+                const matchesPlatform = !platformFilter || automation.platform === platformFilter;
+                const matchesStatus = !statusFilter || automation.status === statusFilter;
+                
+                return matchesSearch && matchesPlatform && matchesStatus;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>${automations.length === 0 ? 'No automations yet' : 'No matching automations'}</h3>
+                        <p>${automations.length === 0 ? 'Start building your automation portfolio by adding your first automation.' : 'Try adjusting your search or filters.'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(automation => {
+                const isOverdue = new Date(automation.nextReview) < new Date();
+                const createdDate = new Date(automation.createdAt).toLocaleDateString();
+                const nextReview = new Date(automation.nextReview).toLocaleDateString();
+                
+                return `
+                    <div class="automation-card ${isOverdue ? 'review-overdue' : ''}">
+                        <div class="automation-header">
+                            <div>
+                                <div class="automation-title">${automation.name}</div>
+                                <div class="automation-platform">${automation.platform}</div>
+                            </div>
+                        </div>
+                        <div class="status-badge status-${automation.status}">${automation.status.charAt(0).toUpperCase() + automation.status.slice(1)}</div>
+                        ${automation.description ? `<div class="automation-description">${automation.description}</div>` : ''}
+                        <div class="automation-meta">
+                            <span>Category: ${automation.category}</span>
+                            <span>Created: ${createdDate}</span>
+                        </div>
+                        <div class="automation-meta">
+                            <span>Next Review: ${nextReview}</span>
+                            ${automation.url ? `<a href="${automation.url}" target="_blank" style="color: #42a5f5;">🔗 View</a>` : ''}
+                        </div>
+                        ${automation.dependencies ? `<div class="automation-meta"><small>Dependencies: ${automation.dependencies}</small></div>` : ''}
+                        <div class="automation-actions">
+                            <button class="btn btn-secondary btn-small" onclick="openModal('${automation.id}')">✏️ Edit</button>
+                            ${isOverdue ? `<button class="btn btn-small" onclick="markReviewed('${automation.id}')">✅ Reviewed</button>` : ''}
+                            <button class="btn btn-danger btn-small" onclick="deleteAutomation('${automation.id}')">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterAutomations() {
+            loadAutomations();
+        }
+
+        function updateStats() {
+            const total = automations.length;
+            const active = automations.filter(a => a.status === 'active').length;
+            const broken = automations.filter(a => a.status === 'broken' || a.status === 'paused').length;
+            const overdue = automations.filter(a => new Date(a.nextReview) < new Date()).length;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('activeCount').textContent = active;
+            document.getElementById('brokenCount').textContent = broken;
+            document.getElementById('overdueCount').textContent = overdue;
+        }
+
+        function checkOverdueReviews() {
+            const overdue = automations.filter(a => new Date(a.nextReview) < new Date());
+            const alertsDiv = document.getElementById('alerts');
+            
+            if (overdue.length > 0) {
+                alertsDiv.innerHTML = `
+                    <div class="alert alert-info">
+                        <strong>📋 Review Reminder:</strong> You have ${overdue.length} automation${overdue.length === 1 ? '' : 's'} due for review.
+                    </div>
+                `;
+            } else {
+                alertsDiv.innerHTML = '';
+            }
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(automations, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `automation-portfolio-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        function importData() {
+            const file = document.getElementById('importFile').files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const importedData = JSON.parse(e.target.result);
+                        if (Array.isArray(importedData)) {
+                            if (confirm(`This will replace your current data with ${importedData.length} automations. Continue?`)) {
+                                automations = importedData;
+                                saveToStorage();
+                                loadAutomations();
+                                updateStats();
+                                checkOverdueReviews();
+                                alert('Data imported successfully!');
+                            }
+                        } else {
+                            alert('Invalid file format. Please select a valid JSON file.');
+                        }
+                    } catch (error) {
+                        alert('Error reading file. Please check the file format.');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('automationModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            } else if (e.ctrlKey && e.key === 'n') {
+                e.preventDefault();
+                openModal();
+            }
+        });
+    </script>
+</body>
+</html>
